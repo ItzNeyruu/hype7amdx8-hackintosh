@@ -2,6 +2,8 @@
 
 A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryzen 7 6800H / Radeon 680M) running **macOS Tahoe 26.7.3** (Darwin 25.6.0).
 
+![macOS Tahoe 26.7.3 on Axioo Hype 7 AMD X8](assets/desktop-tahoe.jpg)
+
 > [!CAUTION]
 > **IMPORTANT — READ BEFORE BOOTING:** All personal SMBIOS identifiers (`MLB`, `SystemSerialNumber`, `SystemUUID`, and `ROM`) in `EFI/OC/config.plist` have been replaced with generic Dortania `Sample.plist` placeholders. **You MUST generate your own unique SMBIOS using GenSMBIOS** before signing into iCloud/Apple services or using this EFI daily.
 
