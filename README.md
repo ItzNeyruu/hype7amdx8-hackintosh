@@ -1,0 +1,163 @@
+# Axioo Hype 7 AMD X8 — Hackintosh EFI (macOS Tahoe 26.7.3)
+
+A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryzen 7 6800H / Radeon 680M) running **macOS Tahoe 26.7.3** (Darwin 25.6.0).
+
+> [!CAUTION]
+> **IMPORTANT — READ BEFORE BOOTING:** All personal SMBIOS identifiers (`MLB`, `SystemSerialNumber`, `SystemUUID`, and `ROM`) in `EFI/OC/config.plist` have been replaced with generic Dortania `Sample.plist` placeholders. **You MUST generate your own unique SMBIOS using GenSMBIOS** before signing into iCloud/Apple services or using this EFI daily.
+
+---
+
+## 1. Hardware Specifications
+
+| Component | Hardware | Driver / Configuration |
+| :--- | :--- | :--- |
+| **Laptop** | Axioo Hype 7 AMD X8 | SMBIOS `MacBookPro16,2` |
+| **CPU** | AMD Ryzen 7 6800H (8C/16T, Zen 3+ Rembrandt) | AMD Vanilla + Tahoe 26.x patches, `ForgedInvariant.kext`, `RestrictEvents.kext` |
+| **iGPU** | AMD Radeon 680M (RDNA 2, Metal 3, 2 GB VRAM) | `RembrandtGPU.kext` + `RBAMDFramebuffer.kext` ([Radeonized v0.1.1](https://github.com/FranciumOS-org/Radeonized)), `-rbgpufbnative` |
+| **Display** | 14" 1920x1200 @ 60 Hz (Innolux eDP) | Full Metal 3 acceleration + `BrightnessKeys.kext` |
+| **Audio** | Conexant / Senary SN6140 (`0x14f11f87`) | SN6140-patched `AppleALC.kext` + `SimpleHDA.kext`, `alcid=21`, `AZAL -> HDEF` |
+| **Wi-Fi & Bluetooth** | MediaTek MT7921 (`14c3:7961` / `0e8d:7961`) | `AirportMtkWlan.kext` + `AirportMtkBtFw.kext` + `AirportMtkBtPatcher.kext` (v2.4.3 Full Suite) |
+| **Trackpad** | PixArt HID-over-I2C (`093A:0255`) | `VoodooI2C` (master) + `VoodooI2CHID` + `VoodooInput` 1.1.7, `-vi2c-force-polling` |
+| **Keyboard** | Built-in PS/2 Keyboard | `VoodooPS2Controller` + `VoodooPS2Keyboard`, `ps2rst=0 ps2kbdonly=1` |
+| **USB & Webcam** | 5x AMD Rembrandt XHCI + Integrated UVC Camera | `USBToolBox.kext` + `UTBMap.kext` + `XhciNudge.kext` (`xhcinudge=1`) |
+| **Battery** | ACPI `BAT0` / `EC0` | `SMCBatteryManager.kext` + `ECEnabler.kext` + laptop-safe `SSDT-EC.aml` |
+| **macOS Target** | **macOS Tahoe 26.7.3** (Build `25G342`) | OpenCore `1.0.8` |
+
+---
+
+## 2. Feature Status
+
+### Working
+- **Full Metal 3 GPU Acceleration (2 GB VRAM)** via Radeonized (`RembrandtGPU.kext` + `RBAMDFramebuffer.kext`)
+- **Native Wi-Fi 6 & Bluetooth** on MediaTek MT7921 (works through the native macOS menu & Settings)
+- **Audio & Microphone** (internal speakers, 3.5 mm headphone jack, internal mic) with proper volume slider & 0% mute (`alcid=21`)
+- **Battery Percentage & Power Source Reporting** (`SMCBatteryManager` + `ECEnabler`)
+- **Trackpad Multi-Touch Gestures** (including bottom-corner secondary click) & **Built-in Keyboard + Brightness Hotkeys**
+- **Lag-Free USB Ports** with proper Internal (`255`) Bluetooth mapping and no 60s busy timeouts (`UTBMap.kext` + `XhciNudge.kext`)
+- **Integrated Webcam (UVC)**
+- **macOS TCC Privacy Prompts** (Microphone / Camera / Screen Recording work normally via `AMFIPass.kext` v1.4.1 + `-amfipassbeta`, replacing `amfi=0x80`)
+- **Accurate `AMD Ryzen 7 6800H` CPU Name** in *About This Mac* (`RestrictEvents.kext`)
+
+### Known Issues
+- **External HDMI / DisplayPort Output Unsupported:** Radeonized does not currently support external display outputs on Rembrandt APUs. **Workaround:** Use a **USB-to-HDMI DisplayLink adapter** with the *DisplayLink Manager* app.
+- **S0ix Modern Standby / System Sleep Unstable:** AMD Ryzen mobile S0ix sleep/wake is unreliable on macOS. **Workaround:** Disable system sleep and use **Display Sleep** only (see Post-Install below).
+
+---
+
+## 3. Step-by-Step Installation Guide
+
+### Step 1: BIOS Settings
+Enter BIOS (`F2` / `Del` on power-on) and configure:
+- **Secure Boot:** `Disabled`
+- **Fast Boot:** `Disabled`
+- **UMA Frame Buffer Size (iGPU VRAM):** Set to **`2 GB`** or **`4 GB`** (if exposed in BIOS/AMD CBS)
+- **SATA / NVMe Mode:** `AHCI`
+
+### Step 2: Create the USB Installer
+1. Use a USB flash drive of at least **16 GB** (or **32 GB** for a full offline installer).
+2. Format it as **GPT (GUID Partition Map)** with a **FAT32** partition (e.g., labeled `OPENCORE`).
+3. Download the **macOS Tahoe 26.7.3** recovery image via [`macrecovery.py`](https://github.com/acidanthera/OpenCorePkg/tree/master/Utilities/macrecovery) (`com.apple.recovery.boot/`) — or build an offline installer with [`gibMacOS`](https://github.com/corpnewt/gibMacOS) + [`UnPlugged`](https://github.com/corpnewt/UnPlugged) (recommended to avoid download drops).
+4. Copy the entire **`EFI`** folder from this repository to the root of your FAT32 USB partition (`OPENCORE/EFI`).
+
+### Step 3: Generate Your Own SMBIOS (Mandatory)
+1. Download and run [**GenSMBIOS**](https://github.com/corpnewt/GenSMBIOS).
+2. Choose **Generate SMBIOS** and enter:
+   ```text
+   MacBookPro16,2
+   ```
+3. Open `EFI/OC/config.plist` in **ProperTree** or **OCAT**, navigate to `PlatformInfo -> Generic`, and replace the placeholders with your generated values:
+   - `MLB`
+   - `SystemSerialNumber`
+   - `SystemUUID`
+   - `ROM` (6-byte hex MAC address, e.g. `AABBCCDDEEFF`)
+4. Keep `SystemProductName` as **`MacBookPro16,2`** and `ProcessorType` as **`3841`**.
+5. *(First-time install only)*: Temporarily disable **`RembrandtGPU.kext`** (`Enabled = false` under `Kernel -> Add`) during installation and your first desktop login to prevent a WindowServer login loop before `RBAMDFramebuffer.kext` is installed in `/Library/Extensions/`. You may also temporarily add `-v` to `boot-args` for verbose troubleshooting.
+
+### Step 4: Install macOS Tahoe
+1. Boot from your `OPENCORE` USB via the BIOS Boot Menu (`F7` / `F11` / `F12`).
+2. At the OpenCore Picker, press **Spacebar** and run **Reset NVRAM** once.
+3. Select the macOS Tahoe Recovery / Installer entry.
+4. Open **Disk Utility** -> **View -> Show All Devices** -> erase/format your target partition or SSD (at least 80–100 GB) as **APFS** with **GUID Partition Map**.
+5. Quit Disk Utility, launch **Install macOS Tahoe** (or `UnPlugged.command`), and follow the installer until you reach the macOS Desktop.
+
+---
+
+## 4. Post-Install Guide
+
+### 1. Enable Radeon 680M Metal 3 Acceleration (Radeonized)
+Once logged into the macOS Desktop:
+1. Download **`Radeonized-0.1.1.zip`** from [FranciumOS-org/Radeonized](https://github.com/FranciumOS-org/Radeonized/releases) and unzip it.
+2. Install `RBAMDFramebuffer.kext` into `/Library/Extensions/` via Terminal:
+   ```bash
+   sudo cp -R /path/to/RBAMDFramebuffer.kext /Library/Extensions/
+   sudo chown -R root:wheel /Library/Extensions/RBAMDFramebuffer.kext
+   sudo chmod -R 755 /Library/Extensions/RBAMDFramebuffer.kext
+   sudo kmutil install --update-all --check-rebuild
+   ```
+3. If macOS prompts in **System Settings -> Privacy & Security** to approve the system extension, click **Allow** and wait for the Auxiliary Kernel Collection rebuild to finish.
+4. Re-enable **`RembrandtGPU.kext`** (`Enabled = true`) in `EFI/OC/config.plist` and reboot.
+5. Verify Metal 3 acceleration in *About This Mac* (**AMD Radeon 680M 2048 MB**) or in Terminal:
+   ```bash
+   ioreg -rl -c RembrandtGPUPeer
+   ```
+
+### 2. Disable System Sleep (Required for AMD S0ix Stability)
+Run these commands in **Terminal** to disable unstable system sleep while keeping automatic Display Sleep:
+
+```bash
+sudo pmset -a sleep 0
+sudo pmset -a hibernatemode 0
+sudo pmset -a standby 0
+sudo pmset -a autopoweroff 0
+sudo pmset -a powernap 0
+sudo pmset -a proximitywake 0
+sudo pmset -b displaysleep 5
+sudo pmset -c displaysleep 10
+```
+
+*(Optional, if macOS still attempts to sleep on lid close/idle)*:
+```bash
+sudo pmset -a disablesleep 1
+```
+
+### 3. Performance & App Tips
+- **Smoother Tahoe Finder UI:** Open **System Settings -> Accessibility -> Display** and enable **Reduce transparency** to keep Finder and window compositing snappy.
+- **Google Chrome (No Glitches / Smooth Scrolling):**
+  1. Go to **Settings -> Performance** and **disable Energy Saver**.
+  2. Open `chrome://flags`:
+     - **Disable** `Skia Graphite` (`#skia-graphite` -> Disabled)
+     - **Enable** `Override software rendering list` (`#ignore-gpu-blocklist` -> Enabled)
+  3. Relaunch Chrome.
+- **Microsoft Teams:**
+  - Install using the **official `.pkg` installer** from Microsoft.
+  - **DO NOT** run `amdfriend` or manually re-sign `Microsoft Teams.app` — doing so breaks its code signature and causes crashes/TCC permission failures.
+
+### 4. Migrating `EFI/OC` to Your Internal SSD (Safe for Windows/Linux Dual-Boot)
+To boot macOS without keeping the USB flash drive plugged in:
+1. Mount your internal SSD's **EFI System Partition (ESP)** (using `MountEFI` on macOS or `udisksctl mount` on Linux).
+2. Copy **ONLY the `EFI/OC` folder** into `<ESP>/EFI/OC`.
+   - **DO NOT** delete or overwrite `EFI/Microsoft`, `EFI/BOOT`, or any Linux bootloader folders (`EFI/systemd`, `EFI/grub`, `EFI/arch`).
+3. Register an `OpenCore` UEFI boot entry:
+   - **From Linux (adjust `--disk` and `--part` to match your ESP from `lsblk`):**
+     ```bash
+     sudo efibootmgr --create --disk /dev/nvme0n1 --part 3 --label "OpenCore" --loader '\EFI\OC\OpenCore.efi'
+     ```
+   - **From Windows:** Use **EasyUEFI** or **Bootice** to create a UEFI boot entry pointing to `\EFI\OC\OpenCore.efi`.
+4. Reboot, unplug the USB drive, and select **OpenCore** from your BIOS Boot Menu.
+
+---
+
+## 5. Credits
+
+Big thanks to the open-source Hackintosh community projects that made this possible:
+- **[Acidanthera](https://github.com/acidanthera)** — OpenCore, Lilu, VirtualSMC, SMCBatteryManager, AppleALC, NVMeFix, RestrictEvents, BrightnessKeys, VoodooPS2, VoodooInput
+- **[FranciumOS-org / Radeonized](https://github.com/FranciumOS-org/Radeonized) & [NootInc / ChefKissInc](https://github.com/ChefKissInc)** — `RembrandtGPU.kext`, `RBAMDFramebuffer.kext`, and `ForgedInvariant.kext`
+- **[AMD OS X](https://github.com/AMD-OSX/AMD_Vanilla)** — AMD Vanilla Kernel Patches
+- **[Dortania](https://dortania.github.io/OpenCore-Install-Guide/)** — OpenCore Install Guide, `AMFIPass.kext`, and documentation
+- **[Arxusion](https://github.com/Arxusion/AirportMtkWlan)** — `AirportMtkWlan` & `AirportMtkBt` (MediaTek MT7921/MT7922)
+- **[laobamac](https://github.com/laobamac/SimpleHDA)** — `SimpleHDA.kext` & macOS Tahoe 26.4+ kernel patches
+- **[VoodooI2C Team](https://github.com/VoodooI2C/VoodooI2C)** — `VoodooI2C` & `VoodooI2CHID`
+- **[USBToolBox](https://github.com/USBToolBox)** — `USBToolBox.kext` & USB mapping utility
+- **[averycblack / 1Revenger1](https://github.com/averycblack/ECEnabler)** — `ECEnabler.kext`
+- **[QiRanChenk](https://github.com/QiRanChenk/MECHREVO-WUJIE15XA-8745HS-Hackintosh)** — SN6140-patched `AppleALC.kext`
+- **[bbbbrt](https://github.com/bbbbrt/mechrevo-wujie14pro-7840hs-780m-hackintosh-efi)** — `XhciNudge.kext`
