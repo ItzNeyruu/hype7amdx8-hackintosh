@@ -44,7 +44,25 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 
 ---
 
-## 3. Step-by-Step Installation Guide
+## 3. Minimum EFI Requirements to Boot into macOS Recovery
+
+All of the ACPI tables and kexts below are already included in this repository's `EFI/OC/`, or can be generated from scratch using **SSDTTime** if you are building/customizing your own EFI for **AMD Rembrandt (Ryzen 7 6800H / 7735H)** on **macOS Tahoe 26.7.3**:
+
+### 1. Required ACPI SSDTs (Generated via SSDTTime)
+- **`SSDT-PLUG-ALT.aml`**: Required for CPU power management / processor enumeration on AMD Rembrandt boards.
+- **`SSDT-USBX.aml`**: Provides USB power properties for macOS.
+- **`SSDT-EC.aml`**: Creates a laptop-safe dummy Embedded Controller required for macOS to boot (without disabling the real `EC0` device needed for battery reporting).
+- **`SSDT-XOSI.aml`** *(paired with the `_OSI` to `XOSI` ACPI patch)*: Enables I2C touchpad detection in macOS Recovery and Desktop.
+
+### 2. Required Kexts for Recovery Boot
+- **`Lilu.kext` & `VirtualSMC.kext`**: Core patching engine and SMC emulator required to boot macOS.
+- **`VoodooI2C.kext` + `VoodooI2CHID.kext`**: Enables the PixArt I2C touchpad during Recovery and Desktop.
+- **`VoodooPS2Controller.kext`**: Enables the built-in laptop keyboard during Recovery and Desktop.
+- **`USBToolBox.kext` + `UTBMap.kext`**: Required USB port mapping for booting into the installer *(once booted into macOS, mapping with `USBMap.kext` is recommended for finer post-install port tuning)*.
+
+---
+
+## 4. Step-by-Step Installation Guide
 
 ### Step 1: BIOS Settings
 Enter BIOS (`F2` / `Del` on power-on) and configure:
@@ -82,7 +100,7 @@ Enter BIOS (`F2` / `Del` on power-on) and configure:
 
 ---
 
-## 4. Post-Install Guide
+## 5. Post-Install Guide
 
 ### 1. Enable Radeon 680M Metal 3 Acceleration (Radeonized)
 Once logged into the macOS Desktop:
@@ -147,7 +165,7 @@ To boot macOS without keeping the USB flash drive plugged in:
 
 ---
 
-## 5. Troubleshooting & Installation Roadblocks
+## 6. Troubleshooting & Installation Roadblocks
 
 Below are the exact boot and installer issues encountered on the **Axioo Hype 7 AMD X8 (Ryzen 7 6800H / Rembrandt)** with **macOS Tahoe 26.7.3** and how they are solved in this EFI:
 
@@ -196,7 +214,7 @@ Below are the exact boot and installer issues encountered on the **Axioo Hype 7 
 
 ---
 
-## 6. Credits
+## 7. Credits
 
 Big thanks to the open-source Hackintosh community projects that made this possible:
 - **[Acidanthera](https://github.com/acidanthera)** — OpenCore, Lilu, VirtualSMC, SMCBatteryManager, AppleALC, NVMeFix, RestrictEvents, BrightnessKeys, VoodooPS2, VoodooInput
