@@ -219,7 +219,7 @@ Below are the exact boot and installer issues encountered on the **Axioo Hype 7 
 ## 7. Credits
 
 Big thanks to the open-source Hackintosh community projects that made this possible:
-- **[Acidanthera](https://github.com/acidanthera)** — OpenCore, Lilu, VirtualSMC, SMCBatteryManager, AppleALC, NVMeFix, RestrictEvents, BrightnessKeys, VoodooPS2, VoodooInput
+- **[Acidanthera](https://github.com/acidanthera)** — OpenCore, Lilu, VirtualSMC, SMCBatteryManager, AppleALC, RestrictEvents, BrightnessKeys, VoodooPS2, VoodooInput
 - **[FranciumOS-org / Radeonized](https://github.com/FranciumOS-org/Radeonized) & [NootInc / ChefKissInc](https://github.com/ChefKissInc)** — `RembrandtGPU.kext`, `RBAMDFramebuffer.kext`, and `ForgedInvariant.kext`
 - **[AMD OS X](https://github.com/AMD-OSX/AMD_Vanilla)** — AMD Vanilla Kernel Patches
 - **[Dortania](https://dortania.github.io/OpenCore-Install-Guide/)** — OpenCore Install Guide, `AMFIPass.kext`, and documentation
