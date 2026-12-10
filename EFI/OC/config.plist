@@ -426,7 +426,7 @@
 				<key>Comment</key>
 				<string>NVMeFix 1.1.3 (re-enabled with SetApfsTrimTimeout=0 and SimpleMtkWlan disabled)</string>
 				<key>Enabled</key>
-				<true/>
+				<false/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/NVMeFix</string>
 				<key>MaxKernel</key>
