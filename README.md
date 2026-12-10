@@ -32,7 +32,7 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 - **Native Wi-Fi 6 & Bluetooth** on MediaTek MT7921 (works through the native macOS menu & Settings)
 - **Audio & Microphone** (internal speakers, 3.5 mm headphone jack, internal mic) with proper volume slider & 0% mute (`alcid=21`)
 - **Battery Percentage & Power Source Reporting** (`SMCBatteryManager` + `ECEnabler`)
-- **Trackpad Multi-Touch Gestures** (including bottom-corner secondary click) & **Built-in Keyboard + Brightness Hotkeys**
+- **Trackpad Multi-Touch Gestures** (including two finger secondary click) & **Built-in Keyboard + Brightness Hotkeys**
 - **Lag-Free USB Ports** with proper Internal (`255`) Bluetooth mapping and no 60s busy timeouts (`UTBMap.kext` + `XhciNudge.kext`)
 - **Integrated Webcam (UVC)**
 - **macOS TCC Privacy Prompts** (Microphone / Camera / Screen Recording work normally via `AMFIPass.kext` v1.4.1 + `-amfipassbeta`, replacing `amfi=0x80`)
@@ -147,7 +147,56 @@ To boot macOS without keeping the USB flash drive plugged in:
 
 ---
 
-## 5. Credits
+## 5. Troubleshooting & Installation Roadblocks
+
+Below are the exact boot and installer issues encountered on the **Axioo Hype 7 AMD X8 (Ryzen 7 6800H / Rembrandt)** with **macOS Tahoe 26.7.3** and how they are solved in this EFI:
+
+### 1. Stuck at `#[EB|LOG:EXITBS:START]` on Boot
+- **Cause:** AMD Rembrandt memory map requires MMIO devirtualization during `ExitBootServices`.
+- **Fix:** Enable **`DevirtualiseMmio`** (`<true/>`) and **`SetupVirtualMap`** (`<true/>`) under **`Booter -> Quirks`** in `EFI/OC/config.plist` (already enabled in this repo, along with `ProvideMaxSlide = 128` to prevent intermittent KASLR slide collisions).
+
+### 2. Trackpad Not Working in macOS Recovery / Installer
+- **Cause:** Without proper ACPI device routing and USB mapping, the I2C touchpad fails to initialize in Recovery.
+- **Fix:**
+  - Generate and load the required ACPI SSDTs via **SSDTTime**: `SSDT-PLUG-ALT`, `SSDT-USBX`, `SSDT-EC`, and `SSDT-XOSI` (along with the `_OSI` to `XOSI` ACPI patch).
+  - Pair them with `VoodooI2C.kext` (+ `VoodooI2CHID.kext` and `-vi2c-force-polling`), `VoodooPS2Controller.kext`, and `USBToolBox.kext` + `UTBMap.kext` (already configured in this EFI; after reaching macOS, you can further refine USB mapping with `USBMap` / `USBToolBox`).
+
+### 3. Installer Stuck / Crashing at *"About 12 minutes remaining"*
+- **Cause:** Once `DevirtualiseMmio` is enabled, macOS attempts to write NVRAM variables during the *"12 minutes remaining"* stage (and during shutdown/restart). Without `MmioWhitelist` protection, it touches reserved chipset/APIC physical flash memory addresses (`0xFD000000`, `0xFEE00000`, `0xFEE01000`), causing the installer to hang/crash or triggering a shutdown page fault.
+- **Fix:** Protect those physical MMIO regions by finding their exact addresses in your OpenCore debug log (`opencore-YYYY-MM-DD-HHMMSS.txt` — look for `OCABC: MMIO devirt` entries) and adding them under **`Booter -> MmioWhitelist`** in `EFI/OC/config.plist` (already configured in this repo for BIOS 1.02):
+  ```xml
+  <key>MmioWhitelist</key>
+  <array>
+      <dict>
+          <key>Address</key>
+          <integer>4244635648</integer> <!-- 0xFD000000 (verify in your OC debug log) -->
+          <key>Comment</key>
+          <string>AMD Chipset MMIO 0xFD000000</string>
+          <key>Enabled</key>
+          <true/>
+      </dict>
+      <dict>
+          <key>Address</key>
+          <integer>4276092928</integer> <!-- 0xFEE00000 (verify in your OC debug log) -->
+          <key>Comment</key>
+          <string>AMD Local APIC 0xFEE00000</string>
+          <key>Enabled</key>
+          <true/>
+      </dict>
+      <dict>
+          <key>Address</key>
+          <integer>4276097024</integer> <!-- 0xFEE01000 (verify in your OC debug log) -->
+          <key>Comment</key>
+          <string>AMD System Reserved 0xFEE01000</string>
+          <key>Enabled</key>
+          <true/>
+      </dict>
+  </array>
+  ```
+
+---
+
+## 6. Credits
 
 Big thanks to the open-source Hackintosh community projects that made this possible:
 - **[Acidanthera](https://github.com/acidanthera)** — OpenCore, Lilu, VirtualSMC, SMCBatteryManager, AppleALC, NVMeFix, RestrictEvents, BrightnessKeys, VoodooPS2, VoodooInput
