@@ -14,7 +14,7 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 | Component | Hardware | Driver / Configuration |
 | :--- | :--- | :--- |
 | **Laptop** | Axioo Hype 7 AMD X8 | SMBIOS `MacBookPro16,2` |
-| **CPU** | AMD Ryzen 7 6800H (8C/16T, Zen 3+ Rembrandt) | AMD Vanilla + Tahoe 26.x patches, `ForgedInvariant.kext`, `RestrictEvents.kext` |
+| **CPU** | AMD Ryzen 7 6800H (8C/16T, Zen 3+ Rembrandt) | AMD Vanilla + Tahoe 26.x patches, `AMDRyzenCPUPowerManagement.kext`, `SMCAMDProcessor.kext`, `ForgedInvariant.kext`, `RestrictEvents.kext` |
 | **iGPU** | AMD Radeon 680M (RDNA 2, Metal 3, 2 GB VRAM) | `RembrandtGPU.kext` + `RBAMDFramebuffer.kext` ([Radeonized v0.1.1](https://github.com/FranciumOS-org/Radeonized)), `-rbgpufbnative` |
 | **Display** | 14" 1920x1200 @ 60 Hz (Innolux eDP) | Full Metal 3 acceleration + `BrightnessKeys.kext` |
 | **Audio** | Conexant / Senary SN6140 (`0x14f11f87`) | SN6140-patched `AppleALC.kext` + `SimpleHDA.kext`, `alcid=21`, `AZAL -> HDEF` |
