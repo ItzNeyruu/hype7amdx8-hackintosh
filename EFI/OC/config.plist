@@ -368,24 +368,6 @@
 				<key>Arch</key>
 				<string>x86_64</string>
 				<key>BundlePath</key>
-				<string>BlueToolFixup.kext</string>
-				<key>Comment</key>
-				<string>BlueToolFixup 2.7.2 (disabled - conflicts with AirportMtkBtPatcher)</string>
-				<key>Enabled</key>
-				<false/>
-				<key>ExecutablePath</key>
-				<string>Contents/MacOS/BlueToolFixup</string>
-				<key>MaxKernel</key>
-				<string></string>
-				<key>MinKernel</key>
-				<string></string>
-				<key>PlistPath</key>
-				<string>Contents/Info.plist</string>
-			</dict>
-			<dict>
-				<key>Arch</key>
-				<string>x86_64</string>
-				<key>BundlePath</key>
 				<string>RembrandtGPU.kext</string>
 				<key>Comment</key>
 				<string>Radeonized v0.1.1 (AMD Radeon 680M Rembrandt Metal 3 acceleration)</string>
@@ -537,42 +519,6 @@
 				<true/>
 				<key>ExecutablePath</key>
 				<string>Contents/MacOS/AirportMtkBtPatcher</string>
-				<key>MaxKernel</key>
-				<string></string>
-				<key>MinKernel</key>
-				<string></string>
-				<key>PlistPath</key>
-				<string>Contents/Info.plist</string>
-			</dict>
-			<dict>
-				<key>Arch</key>
-				<string>x86_64</string>
-				<key>BundlePath</key>
-				<string>SimpleMtkBtFw.kext</string>
-				<key>Comment</key>
-				<string>SimpleMtkBtFw 1.0.0 (disabled - conflicts with AirportMtkBtFw)</string>
-				<key>Enabled</key>
-				<false/>
-				<key>ExecutablePath</key>
-				<string>Contents/MacOS/SimpleMtkBtFw</string>
-				<key>MaxKernel</key>
-				<string></string>
-				<key>MinKernel</key>
-				<string></string>
-				<key>PlistPath</key>
-				<string>Contents/Info.plist</string>
-			</dict>
-			<dict>
-				<key>Arch</key>
-				<string>x86_64</string>
-				<key>BundlePath</key>
-				<string>SimpleMtkBtPatcher.kext</string>
-				<key>Comment</key>
-				<string>SimpleMtkBtPatcher 1.0.0 (disabled - conflicts with AirportMtkBtPatcher)</string>
-				<key>Enabled</key>
-				<false/>
-				<key>ExecutablePath</key>
-				<string>Contents/MacOS/SimpleMtkBtPatcher</string>
 				<key>MaxKernel</key>
 				<string></string>
 				<key>MinKernel</key>
@@ -2060,7 +2006,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>debug=0x100 keepsyms=1 -amfipassbeta alcid=21 shda-lang=en ps2rst=0 ps2kbdonly=1 -vi2c-force-polling -rbgpufbnative xhcinudge=1 bt_pcie_srs=1 bt-transport-override=0</string>
+				<string>debug=0x100 keepsyms=1 -amfipassbeta alcid=21 shda-lang=en ps2rst=0 ps2kbdonly=1 -vi2c-force-polling -rbgpufbnative xhcinudge=1 bt_pcie_srs=1 bt-transport-override=0 -mtkawdlforce</string>
 				<key>csr-active-config</key>
 				<data>
 				AwgAAA==

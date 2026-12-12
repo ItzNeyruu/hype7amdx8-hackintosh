@@ -18,7 +18,7 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 | **iGPU** | AMD Radeon 680M (RDNA 2, Metal 3, 2 GB VRAM) | `RembrandtGPU.kext` + `RBAMDFramebuffer.kext` ([Radeonized v0.1.1](https://github.com/FranciumOS-org/Radeonized)), `-rbgpufbnative` |
 | **Display** | 14" 1920x1200 @ 60 Hz (Innolux eDP) | Full Metal 3 acceleration + `BrightnessKeys.kext` |
 | **Audio** | Conexant / Senary SN6140 (`0x14f11f87`) | SN6140-patched `AppleALC.kext` + `SimpleHDA.kext`, `alcid=21`, `AZAL -> HDEF` |
-| **Wi-Fi & Bluetooth** | MediaTek MT7921 (`14c3:7961` / `0e8d:7961`) | `AirportMtkWlan.kext` + `AirportMtkBtFw.kext` + `AirportMtkBtPatcher.kext` (v2.4.3 Full Suite) |
+| **Wi-Fi & Bluetooth** | MediaTek MT7921 (`14c3:7961` / `0e8d:7961`) | `AirportMtkWlan.kext` + `AirportMtkBtFw.kext` + `AirportMtkBtPatcher.kext` (v2.4.3 Full Suite, `-mtkawdlforce`) |
 | **Trackpad** | PixArt HID-over-I2C (`093A:0255`) | `VoodooI2C` (master) + `VoodooI2CHID` + `VoodooInput` 1.1.7, `-vi2c-force-polling` |
 | **Keyboard** | Built-in PS/2 Keyboard | `VoodooPS2Controller` + `VoodooPS2Keyboard`, `ps2rst=0 ps2kbdonly=1` |
 | **USB & Webcam** | 5x AMD Rembrandt XHCI + Integrated UVC Camera | `USBToolBox.kext` + `UTBMap.kext` + `XhciNudge.kext` (`xhcinudge=1`) |
@@ -31,7 +31,7 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 
 ### Working
 - **Full Metal 3 GPU Acceleration (2 GB VRAM)** via Radeonized (`RembrandtGPU.kext` + `RBAMDFramebuffer.kext`)
-- **Native Wi-Fi 6 & Bluetooth** on MediaTek MT7921 (works through the native macOS menu & Settings)
+- **Native Wi-Fi 6, Bluetooth Continuity & AirDrop (`awdl0`)** on MediaTek MT7921 (works through the native macOS menu & Settings via AirportMtkWlan v2.4.3 Full Suite + `-mtkawdlforce`)
 - **Audio & Microphone** (internal speakers, 3.5 mm headphone jack, internal mic) with proper volume slider & 0% mute (`alcid=21`)
 - **Battery Percentage & Power Source Reporting** (`SMCBatteryManager` + `ECEnabler`)
 - **Trackpad Multi-Touch Gestures** (including two finger secondary click) & **Built-in Keyboard + Brightness Hotkeys**
