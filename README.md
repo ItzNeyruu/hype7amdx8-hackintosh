@@ -15,7 +15,7 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 | :--- | :--- | :--- |
 | **Laptop** | Axioo Hype 7 AMD X8 | SMBIOS `MacBookPro16,2` |
 | **CPU** | AMD Ryzen 7 6800H (8C/16T, Zen 3+ Rembrandt) | AMD Vanilla + Tahoe 26.x patches, `AMDRyzenCPUPowerManagement.kext`, `SMCAMDProcessor.kext`, `ForgedInvariant.kext`, `RestrictEvents.kext` |
-| **iGPU** | AMD Radeon 680M (RDNA 2, Metal 3, 2 GB VRAM) | `RembrandtGPU.kext` + `RBAMDFramebuffer.kext` ([Radeonized v0.1.1](https://github.com/FranciumOS-org/Radeonized)), `-rbgpufbnative` |
+| **iGPU** | AMD Radeon 680M (RDNA 2, Metal 3, 2 GB VRAM) | `RembrandtGPU.kext` + `RBAMDFramebuffer.kext` ([Radeonized v2.0.1](https://github.com/FranciumOS-org/Radeonized)) |
 | **Display** | 14" 1920x1200 @ 60 Hz (Innolux eDP) | Full Metal 3 acceleration + `BrightnessKeys.kext` |
 | **Audio** | Conexant / Senary SN6140 (`0x14f11f87`) | SN6140-patched `AppleALC.kext` + `SimpleHDA.kext`, `alcid=21`, `AZAL -> HDEF` |
 | **Wi-Fi & Bluetooth** | MediaTek MT7921 (`14c3:7961` / `0e8d:7961`) | `AirportMtkWlan.kext` + `AirportMtkBtFw.kext` + `AirportMtkBtPatcher.kext` (v2.4.3 Full Suite, `-mtkawdlforce`) |
@@ -30,7 +30,7 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 ## 2. Feature Status
 
 ### Working
-- **Full Metal 3 GPU Acceleration (2 GB VRAM)** via Radeonized (`RembrandtGPU.kext` + `RBAMDFramebuffer.kext`)
+- **Full Metal 3 GPU Acceleration (2 GB VRAM)** via [Radeonized v2.0.1](https://github.com/FranciumOS-org/Radeonized) (`RembrandtGPU.kext` + `RBAMDFramebuffer.kext`) — includes PAT write-combining speed fix, hardware mouse cursor, OpenGL fix, and auto panel refresh rate detection
 - **Native Wi-Fi 6, Bluetooth Continuity & AirDrop (`awdl0`)** on MediaTek MT7921 (works through the native macOS menu & Settings via AirportMtkWlan v2.4.3 Full Suite + `-mtkawdlforce`)
 - **Audio & Microphone** (internal speakers, 3.5 mm headphone jack, internal mic) with proper volume slider & 0% mute (`alcid=21`)
 - **Battery Percentage & Power Source Reporting** (`SMCBatteryManager` + `ECEnabler`)
@@ -41,7 +41,7 @@ A clean, tested **OpenCore 1.0.8 EFI** for the **Axioo Hype 7 AMD X8** (AMD Ryze
 - **Accurate `AMD Ryzen 7 6800H` CPU Name** in *About This Mac* (`RestrictEvents.kext`)
 
 ### Known Issues
-- **External HDMI / DisplayPort Output Unsupported:** Radeonized does not currently support external display outputs on Rembrandt APUs. **Workaround:** Use a **USB-to-HDMI DisplayLink adapter** with the *DisplayLink Manager* app.
+- **Direct HDMI Output Unsupported (USB-C / DP Experimental):** Built-in HDMI ports wired directly to the laptop are not supported by Radeonized. Radeonized v2.0.1 enables experimental USB-C / DisplayPort external display output (720p/1080p up to 100 Hz) by default; disable with `-rbgpunoextdisp` if needed. **Workaround for HDMI:** Use a **USB-to-HDMI DisplayLink adapter** with the *DisplayLink Manager* app.
 - **S0ix Modern Standby / System Sleep Unstable:** AMD Ryzen mobile S0ix sleep/wake is unreliable on macOS. **Workaround:** Disable system sleep and use **Display Sleep** only (see Post-Install below).
 
 ---

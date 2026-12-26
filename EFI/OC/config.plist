@@ -370,7 +370,7 @@
 				<key>BundlePath</key>
 				<string>RembrandtGPU.kext</string>
 				<key>Comment</key>
-				<string>Radeonized v0.1.1 (AMD Radeon 680M Rembrandt Metal 3 acceleration)</string>
+				<string>Radeonized v2.0.1 (AMD Radeon 680M Rembrandt Metal 3 acceleration)</string>
 				<key>Enabled</key>
 				<true/>
 				<key>ExecutablePath</key>
